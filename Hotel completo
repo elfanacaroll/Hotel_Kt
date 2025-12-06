@@ -1,0 +1,232 @@
+import kotlin.math.ceil
+
+// Nome do hotel
+const val HOTEL = "Hotel Elfadas"
+
+// Quartos (false = livre | true = ocupado)
+val quartos = MutableList(20) { false }
+
+// Lista para o programa de hóspedes
+val hospedes = mutableListOf<String>()
+
+fun main() {
+    println("Bem-vindo ao $HOTEL!")
+
+    print("Digite seu nome: ")
+    val nome = readln()
+
+    print("Digite a senha: ")
+    val senha = readln().toIntOrNull() ?: 0
+
+    if (senha != 2678) {
+        println("Senha incorreta. Encerrando...")
+        return
+    }
+
+    println("Bem-vindo ao $HOTEL, $nome! É um prazer ter você aqui 🌟")
+    menuPrincipal(nome)
+}
+
+/*══════════════════════════════════════════╗
+         MENU PRINCIPAL SIMPLIFICADO
+╝══════════════════════════════════════════*/
+fun menuPrincipal(nome: String) {
+    while (true) {
+        println("\n──── MENU DO $HOTEL ────")
+        println("1) Reservar Quartos")
+        println("2) Cadastro de Diárias")
+        println("3) Cadastro / Pesquisa de Hóspedes")
+        println("4) Eventos")
+        println("5) Sair")
+        print("Opção desejada: ")
+
+        when (readln().toIntOrNull()) {
+            1 -> reservarQuarto(nome)
+            2 -> cadastrarDiarias(nome)
+            3 -> menuHospedes(nome)
+            4 -> eventos(nome)
+            5 -> return println("Obrigado pela visita, $nome 👋")
+            else -> println("Opção inválida, tente novamente.")
+        }
+    }
+}
+
+/*══════════════════════════════════════════╗
+                1) RESERVA DE QUARTOS
+╝══════════════════════════════════════════*/
+fun reservarQuarto(nome: String) {
+    println("\n── RESERVA DE QUARTOS ──")
+
+    print("Valor da diária (R$): ")
+    val diaria = readln().toDoubleOrNull() ?: return println("Valor inválido.")
+
+    print("Dias (1 a 30): ")
+    val dias = readln().toIntOrNull() ?: return println("Entrada inválida.")
+
+    if (dias !in 1..30) return println("Número de dias inválido.")
+
+    val total = diaria * dias
+    println("Total de hospedagem: R$$total")
+
+    print("Nome do hóspede: ")
+    val hospede = readln()
+
+    var quartoEscolhido: Int
+
+    while (true) {
+        print("Número do quarto (1-20): ")
+        quartoEscolhido = readln().toIntOrNull() ?: continue
+
+        if (quartoEscolhido !in 1..20) {
+            println("Número inválido.")
+            continue
+        }
+
+        if (quartos[quartoEscolhido - 1]) {
+            println("Quarto ocupado! Situação atual:")
+            println(statusQuartos())
+        } else break
+    }
+
+    print("Confirmar reserva para $hospede no quarto $quartoEscolhido por R$$total? (S/N): ")
+
+    if (readln().equals("S", true)) {
+        quartos[quartoEscolhido - 1] = true
+        println("Reserva concluída! 🌟")
+        println(statusQuartos())
+    } else println("Reserva cancelada.")
+}
+
+/*══════════════════════════════════════════╗
+            2) CADASTRO DE DIÁRIAS
+╝══════════════════════════════════════════*/
+fun cadastrarDiarias(nome: String) {
+    println("\n── CADASTRO DE DIÁRIAS ──")
+
+    print("Valor da diária (R$): ")
+    val diaria = readln().toDoubleOrNull() ?: return println("Valor inválido.")
+
+    var gratuidades = 0
+    var meias = 0
+    var total = 0.0
+
+    while (true) {
+        print("Nome do hóspede (PARE para sair): ")
+        val nomeH = readln()
+        if (nomeH.equals("PARE", true)) break
+
+        print("Idade: ")
+        val idade = readln().toIntOrNull() ?: continue
+
+        when {
+            idade < 6 -> {
+                println("$nomeH tem gratuidade.")
+                gratuidades++
+            }
+            idade > 60 -> {
+                println("$nomeH paga meia.")
+                meias++
+                total += diaria / 2
+            }
+            else -> total += diaria
+        }
+        println("$nomeH cadastrado com sucesso.")
+    }
+
+    println("\nTotal: R$$total / $gratuidades gratuidades / $meias meias")
+}
+
+/*══════════════════════════════════════════╗
+          3) CADASTRAR/PESQUISAR HÓSPEDES
+╝══════════════════════════════════════════*/
+fun menuHospedes(nome: String) {
+    while (true) {
+        println("\n── Menu de Hóspedes ──")
+        println("1) Cadastrar")
+        println("2) Pesquisar")
+        println("3) Listar")
+        println("4) Voltar")
+        print("Opção: ")
+
+        when (readln().toIntOrNull()) {
+            1 -> {
+                if (hospedes.size >= 15) println("Limite máximo atingido.")
+                else {
+                    print("Nome: ")
+                    hospedes.add(readln())
+                    println("Cadastrado ✓")
+                }
+            }
+            2 -> {
+                print("Nome para busca: ")
+                val busca = readln()
+                if (busca in hospedes) println("Hóspede $busca encontrado.")
+                else println("Não localizado.")
+            }
+            3 -> hospedes.forEach { println("• $it") }
+            4 -> return
+            else -> println("Opção inválida.")
+        }
+    }
+}
+
+/*══════════════════════════════════════════╗
+                    4) EVENTOS
+╝══════════════════════════════════════════*/
+fun eventos(nome: String) {
+    println("\n── EVENTOS NO HOTEL ──")
+
+    print("Número de convidados: ")
+    val convidados = readln().toIntOrNull() ?: return println("Valor inválido")
+
+    if (convidados !in 1..350) return println("Número não permitido.")
+
+    val auditorio = if (convidados <= 150) "Laranja" else "Colorado"
+    println("Auditório recomendado: $auditorio")
+
+    print("Dia do evento (sem acento): ")
+    val dia = readln().lowercase()
+
+    print("Horário (0-23): ")
+    val hora = readln().toIntOrNull() ?: return
+
+    val disponivel =
+        ((dia in listOf("segunda","terca","quarta","quinta","sexta")) && hora in 7..23) ||
+                ((dia in listOf("sabado","domingo")) && hora in 7..15)
+
+    if (!disponivel) return println("Horário indisponível.")
+
+    print("Empresa responsável: ")
+    val empresa = readln()
+
+    print("Duração (horas): ")
+    val horas = readln().toIntOrNull() ?: return
+
+    val garcons = ceil(convidados / 12.0).toInt() + (horas / 2)
+    val custoGarcons = garcons * 10.50
+
+    val cafe = convidados * 0.2
+    val agua = convidados * 0.5
+    val salgados = convidados * 7
+
+    val custoBuffet = cafe*0.8 + agua*0.4 + (salgados/100.0)*34
+    val total = custoGarcons + custoBuffet
+
+    println("\n── RESUMO DO EVENTO ──")
+    println("Auditório: $auditorio")
+    println("Empresa: $empresa")
+    println("Convidados: $convidados")
+    println("Garçons: $garcons   →  R$$custoGarcons")
+    println("Buffet: Café ${cafe}L | Água ${agua}L | $salgados salgados")
+    println("Custo Buffet: R$$custoBuffet")
+    println("TOTAL: R$$total")
+
+    print("Confirmar evento? (S/N): ")
+    if (readln().equals("S", true)) println("Reserva confirmada 🌿")
+    else println("Cancelado.")
+}
+
+/*══════════════════════════════════════════*/
+fun statusQuartos(): String =
+    quartos.mapIndexed { i, ocup -> "${i+1}-${if (ocup) "ocupado" else "livre"}" }
+        .joinToString("; ")
